@@ -94,6 +94,23 @@ function EmptyContent({ className, ...props }: React.ComponentProps<'div'>) {
   )
 }
 
+// Compound sub-components for dot-notation usage: <Empty.Icon>, <Empty.Title>, <Empty.Description>
+function EmptyIcon({ className, ...props }: React.ComponentProps<'div'>) {
+  return (
+    <div
+      className={cn('flex items-center justify-center mb-2 text-muted-foreground', className)}
+      {...props}
+    />
+  )
+}
+
+Empty.Icon = EmptyIcon
+Empty.Title = EmptyTitle
+Empty.Description = EmptyDescription
+Empty.Header = EmptyHeader
+Empty.Content = EmptyContent
+Empty.Media = EmptyMedia
+
 export {
   Empty,
   EmptyHeader,

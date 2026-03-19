@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { UnitsList } from '@/components/manager/units-list'
 import { AddUnitDialog } from '@/components/manager/add-unit-dialog'
+import { SeedUnitsButton } from '@/components/manager/seed-units-button'
 
 export default async function UnitsPage() {
   const supabase = await createClient()
@@ -17,6 +18,8 @@ export default async function UnitsPage() {
     `)
     .order('unit_number')
 
+  const isEmpty = !units || units.length === 0
+
   return (
     <div className="flex flex-col h-full">
       <header className="flex items-center justify-between gap-4 border-b bg-card px-6 py-4">
@@ -27,7 +30,10 @@ export default async function UnitsPage() {
             <p className="text-sm text-muted-foreground">Manage your property units</p>
           </div>
         </div>
-        <AddUnitDialog />
+        <div className="flex items-center gap-2">
+          {isEmpty && <SeedUnitsButton />}
+          <AddUnitDialog />
+        </div>
       </header>
 
       <div className="flex-1 p-6">

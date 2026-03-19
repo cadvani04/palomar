@@ -11,7 +11,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { Building2, Home, DollarSign, Wrench, User, LogOut, ChevronDown } from 'lucide-react'
+import { Building2, Home, DollarSign, Wrench, User, LogOut, ChevronDown, Settings } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 interface LeaseWithUnit extends Lease {
@@ -26,7 +26,8 @@ interface ResidentHeaderProps {
 const navItems = [
   { href: '/resident', label: 'Dashboard', icon: Home },
   { href: '/resident/payments', label: 'Payments', icon: DollarSign },
-  { href: '/resident/requests', label: 'Service Requests', icon: Wrench },
+  { href: '/resident/requests', label: 'Requests', icon: Wrench },
+  { href: '/resident/profile', label: 'Profile', icon: Settings },
 ]
 
 export function ResidentHeader({ profile, lease }: ResidentHeaderProps) {
@@ -52,7 +53,7 @@ export function ResidentHeader({ profile, lease }: ResidentHeaderProps) {
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
                 <Building2 className="h-4 w-4 text-primary-foreground" />
               </div>
-              <span className="font-semibold hidden sm:block">PropManager</span>
+              <span className="font-semibold hidden sm:block">Palomar Inn</span>
             </Link>
             <nav className="flex items-center gap-1">
               {navItems.map((item) => (

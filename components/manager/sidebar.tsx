@@ -33,6 +33,7 @@ import {
   LogOut,
   ChevronUp,
   User,
+  MapPin,
 } from 'lucide-react'
 
 const navItems = [
@@ -42,6 +43,7 @@ const navItems = [
   { href: '/manager/ledger', label: 'Rent Ledger', icon: DollarSign },
   { href: '/manager/notes', label: 'Notes', icon: FileText },
   { href: '/manager/requests', label: 'Service Requests', icon: Wrench },
+  { href: '/manager/walkthrough', label: 'Walkthrough', icon: MapPin },
 ]
 
 interface ManagerSidebarProps {
@@ -73,8 +75,8 @@ export function ManagerSidebar({ profile }: ManagerSidebarProps) {
                   <Building2 className="h-4 w-4 text-sidebar-primary-foreground" />
                 </div>
                 <div className="flex flex-col gap-0.5 leading-none">
-                  <span className="font-semibold">PropManager</span>
-                  <span className="text-xs text-sidebar-foreground/60">Property Management</span>
+                  <span className="font-semibold">Palomar Inn</span>
+                  <span className="text-xs text-sidebar-foreground/60">Management Portal</span>
                 </div>
               </Link>
             </SidebarMenuButton>

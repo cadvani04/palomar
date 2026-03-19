@@ -29,10 +29,10 @@ export default async function HomePage() {
           <Building2 className="h-8 w-8 text-primary-foreground" />
         </div>
         <h1 className="text-4xl font-bold tracking-tight text-foreground mb-2">
-          PropManager
+          Palomar Inn
         </h1>
         <p className="text-lg text-muted-foreground mb-8">
-          Streamlined property management for landlords and residents
+          Resident portal &amp; management
         </p>
         <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
           <Button asChild size="lg">

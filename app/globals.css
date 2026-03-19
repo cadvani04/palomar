@@ -115,6 +115,20 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+@keyframes waveBar {
+  0%, 100% { transform: scaleY(0.25); }
+  50%       { transform: scaleY(1); }
+}
+
+.wave-bar {
+  width: 3px;
+  height: 20px;
+  background: currentColor;
+  border-radius: 3px;
+  animation: waveBar 0.9s ease-in-out infinite;
+  transform-origin: center;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

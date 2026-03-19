@@ -59,7 +59,7 @@ export default function LoginPage() {
             <Building2 className="h-6 w-6 text-primary-foreground" />
           </div>
           <CardTitle className="text-2xl">Welcome Back</CardTitle>
-          <CardDescription>Sign in to your PropManager account</CardDescription>
+          <CardDescription>Sign in to your Palomar Inn account</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin}>

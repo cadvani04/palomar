@@ -17,7 +17,9 @@ import {
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
@@ -49,6 +51,16 @@ export function InviteResidentDialog({ units }: InviteResidentDialogProps) {
 
   const availableUnits = units.filter(u => u.status === 'vacant')
 
+  // Group vacant units by floor (first digit(s) of unit_number)
+  const unitsByFloor = availableUnits.reduce<Record<string, Unit[]>>((acc, unit) => {
+    const floor = unit.unit_number.replace(/\D/g, '').slice(0, -2) || unit.unit_number[0]
+    const label = `Floor ${floor}`
+    if (!acc[label]) acc[label] = []
+    acc[label].push(unit)
+    return acc
+  }, {})
+  const floorGroups = Object.entries(unitsByFloor).sort(([a], [b]) => a.localeCompare(b))
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
@@ -63,7 +75,7 @@ export function InviteResidentDialog({ units }: InviteResidentDialogProps) {
         email: formData.email,
         password: tempPassword,
         options: {
-          emailRedirectTo: `${window.location.origin}/resident`,
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=/auth/set-password`,
           data: {
             role: 'resident',
             first_name: formData.firstName,
@@ -181,20 +193,55 @@ export function InviteResidentDialog({ units }: InviteResidentDialogProps) {
               />
             </Field>
             <Field>
-              <FieldLabel htmlFor="unit">Unit</FieldLabel>
+              <FieldLabel htmlFor="unit">
+                Unit
+                <span className="ml-2 text-xs font-normal text-muted-foreground">
+                  ({availableUnits.length} vacant)
+                </span>
+              </FieldLabel>
               <Select
                 value={formData.unitId}
                 onValueChange={(value) => setFormData({ ...formData, unitId: value })}
+                disabled={availableUnits.length === 0}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select a unit" />
+                  <SelectValue placeholder={
+                    availableUnits.length === 0 ? 'No vacant units available' : 'Select a unit…'
+                  } />
                 </SelectTrigger>
-                <SelectContent>
-                  {availableUnits.map((unit) => (
-                    <SelectItem key={unit.id} value={unit.id}>
-                      Unit {unit.unit_number} {unit.building ? `(${unit.building})` : ''}
-                    </SelectItem>
-                  ))}
+                <SelectContent className="max-h-72">
+                  {availableUnits.length === 0 ? (
+                    <div className="py-4 text-center text-sm text-muted-foreground">
+                      No vacant units
+                    </div>
+                  ) : floorGroups.length > 1 ? (
+                    floorGroups.map(([floorLabel, floorUnits]) => (
+                      <SelectGroup key={floorLabel}>
+                        <SelectLabel>{floorLabel}</SelectLabel>
+                        {floorUnits.map((unit) => (
+                          <SelectItem key={unit.id} value={unit.id}>
+                            <span className="font-medium">Unit {unit.unit_number}</span>
+                            <span className="text-muted-foreground ml-2 text-xs">
+                              {unit.bedrooms}bd · {unit.bathrooms}ba
+                              {unit.square_feet ? ` · ${unit.square_feet} sqft` : ''}
+                              {unit.building ? ` · ${unit.building}` : ''}
+                            </span>
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    ))
+                  ) : (
+                    availableUnits.map((unit) => (
+                      <SelectItem key={unit.id} value={unit.id}>
+                        <span className="font-medium">Unit {unit.unit_number}</span>
+                        <span className="text-muted-foreground ml-2 text-xs">
+                          {unit.bedrooms}bd · {unit.bathrooms}ba
+                          {unit.square_feet ? ` · ${unit.square_feet} sqft` : ''}
+                          {unit.building ? ` · ${unit.building}` : ''}
+                        </span>
+                      </SelectItem>
+                    ))
+                  )}
                 </SelectContent>
               </Select>
             </Field>

@@ -6,6 +6,7 @@ interface UseVoiceDictationReturn {
   isListening: boolean
   isSupported: boolean
   transcript: string
+  interimTranscript: string
   error: string | null
   startListening: () => void
   stopListening: () => void
@@ -15,6 +16,7 @@ interface UseVoiceDictationReturn {
 export function useVoiceDictation(): UseVoiceDictationReturn {
   const [isListening, setIsListening] = useState(false)
   const [transcript, setTranscript] = useState('')
+  const [interimTranscript, setInterimTranscript] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [isSupported, setIsSupported] = useState(false)
   const recognitionRef = useRef<SpeechRecognition | null>(null)
@@ -31,29 +33,34 @@ export function useVoiceDictation(): UseVoiceDictationReturn {
 
       recognitionRef.current.onresult = (event) => {
         let finalTranscript = ''
-        let interimTranscript = ''
+        let interim = ''
 
         for (let i = event.resultIndex; i < event.results.length; i++) {
           const result = event.results[i]
           if (result.isFinal) {
             finalTranscript += result[0].transcript
           } else {
-            interimTranscript += result[0].transcript
+            interim += result[0].transcript
           }
         }
 
         if (finalTranscript) {
           setTranscript(prev => prev + finalTranscript + ' ')
+          setInterimTranscript('')
+        } else {
+          setInterimTranscript(interim)
         }
       }
 
       recognitionRef.current.onerror = (event) => {
         setError(`Speech recognition error: ${event.error}`)
         setIsListening(false)
+        setInterimTranscript('')
       }
 
       recognitionRef.current.onend = () => {
         setIsListening(false)
+        setInterimTranscript('')
       }
     }
 
@@ -83,17 +90,20 @@ export function useVoiceDictation(): UseVoiceDictationReturn {
     if (recognitionRef.current) {
       recognitionRef.current.stop()
       setIsListening(false)
+      setInterimTranscript('')
     }
   }, [])
 
   const clearTranscript = useCallback(() => {
     setTranscript('')
+    setInterimTranscript('')
   }, [])
 
   return {
     isListening,
     isSupported,
     transcript,
+    interimTranscript,
     error,
     startListening,
     stopListening,

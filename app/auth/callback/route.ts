@@ -4,14 +4,19 @@ import { NextResponse } from 'next/server'
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
-  const next = searchParams.get('next') ?? '/'
+  const next = searchParams.get('next') // e.g. /auth/set-password
 
   if (code) {
     const supabase = await createClient()
     const { error, data } = await supabase.auth.exchangeCodeForSession(code)
-    
+
     if (!error && data.user) {
-      // Get user's role
+      // If a specific next destination was requested, honour it
+      if (next) {
+        return NextResponse.redirect(`${origin}${next}`)
+      }
+
+      // Otherwise route by role
       const { data: profile } = await supabase
         .from('profiles')
         .select('role')
@@ -23,6 +28,5 @@ export async function GET(request: Request) {
     }
   }
 
-  // return the user to an error page with instructions
   return NextResponse.redirect(`${origin}/auth/error?message=Could not authenticate user`)
 }
