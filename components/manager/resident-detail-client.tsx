@@ -56,9 +56,11 @@ import {
   Mic,
   Plus,
   Trash2,
+  UserMinus,
 } from 'lucide-react'
 import { format, differenceInDays, parseISO } from 'date-fns'
 import { SidebarTrigger } from '@/components/ui/sidebar'
+import { removeResident } from '@/app/actions/auth'
 
 interface ResidentDetailProps {
   resident: Profile
@@ -102,6 +104,24 @@ export function ResidentDetailClient({ resident, lease, notes, requests }: Resid
   const deleteNote = async (id: string) => {
     await supabase.from('notes').delete().eq('id', id)
     setDeleteNoteId(null)
+    router.refresh()
+  }
+
+  // Remove resident state
+  const [removeOpen, setRemoveOpen] = useState(false)
+  const [removing, setRemoving] = useState(false)
+  const [removeError, setRemoveError] = useState<string | null>(null)
+
+  const handleRemoveResident = async () => {
+    setRemoving(true)
+    setRemoveError(null)
+    const result = await removeResident(resident.id)
+    if (result.error) {
+      setRemoveError(result.error)
+      setRemoving(false)
+      return
+    }
+    router.push('/manager/residents')
     router.refresh()
   }
 
@@ -242,6 +262,10 @@ export function ResidentDetailClient({ resident, lease, notes, requests }: Resid
           <Button size="sm" onClick={() => setNoteOpen(true)}>
             <Plus className="h-4 w-4 mr-1" />
             Note
+          </Button>
+          <Button variant="destructive" size="sm" onClick={() => setRemoveOpen(true)}>
+            <UserMinus className="h-4 w-4 mr-1" />
+            Remove
           </Button>
         </div>
       </header>
@@ -579,6 +603,34 @@ export function ResidentDetailClient({ resident, lease, notes, requests }: Resid
               onClick={() => deleteNoteId && deleteNote(deleteNoteId)}
             >
               Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Remove Resident Confirm */}
+      <AlertDialog open={removeOpen} onOpenChange={(o) => { setRemoveOpen(o); if (!o) setRemoveError(null) }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove {fullName}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will terminate their lease, free up their unit, and delete their account.
+              All ledger history, notes, and service requests will be kept on record.
+              They can be re-invited at any time.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {removeError && (
+            <p className="text-sm text-destructive px-1">{removeError}</p>
+          )}
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={removing}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={handleRemoveResident}
+              disabled={removing}
+            >
+              {removing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+              Remove Resident
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

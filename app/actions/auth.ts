@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { redirect } from 'next/navigation'
 
 export async function login(formData: FormData) {
@@ -71,6 +72,43 @@ export async function signout() {
   const supabase = await createClient()
   await supabase.auth.signOut()
   redirect('/auth/login')
+}
+
+export async function removeResident(residentId: string): Promise<{ error?: string }> {
+  const supabase = await createClient()
+
+  // 1. Find the active lease so we know which unit to free up
+  const { data: lease } = await supabase
+    .from('leases')
+    .select('id, unit_id')
+    .eq('resident_id', residentId)
+    .eq('status', 'active')
+    .maybeSingle()
+
+  if (lease) {
+    // 2. Mark lease as terminated (keeps all transactions / history)
+    const { error: leaseErr } = await supabase
+      .from('leases')
+      .update({ status: 'terminated' })
+      .eq('id', lease.id)
+
+    if (leaseErr) return { error: leaseErr.message }
+
+    // 3. Free up the unit
+    const { error: unitErr } = await supabase
+      .from('units')
+      .update({ status: 'vacant' })
+      .eq('id', lease.unit_id)
+
+    if (unitErr) return { error: unitErr.message }
+  }
+
+  // 4. Delete the auth user — profile will cascade-delete via Supabase trigger
+  const admin = createAdminClient()
+  const { error: deleteErr } = await admin.auth.admin.deleteUser(residentId)
+  if (deleteErr) return { error: deleteErr.message }
+
+  return {}
 }
 
 export async function inviteResident(formData: FormData) {

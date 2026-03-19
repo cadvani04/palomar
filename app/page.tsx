@@ -4,7 +4,20 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Building2 } from 'lucide-react'
 
-export default async function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ code?: string; next?: string }>
+}) {
+  const params = await searchParams
+
+  // If Supabase sent an auth code to the root (e.g. Site URL is localhost),
+  // forward it to the real callback handler so the tenant can set their password.
+  if (params.code) {
+    const next = params.next ?? '/auth/set-password'
+    redirect(`/auth/callback?code=${params.code}&next=${encodeURIComponent(next)}`)
+  }
+
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
