@@ -75,7 +75,7 @@ export function InviteResidentDialog({ units }: InviteResidentDialogProps) {
         email: formData.email,
         password: tempPassword,
         options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=/auth/set-password`,
+          emailRedirectTo: `${window.location.origin}/auth/resident-callback`,
           data: {
             role: 'resident',
             first_name: formData.firstName,

@@ -11,11 +11,10 @@ export default async function HomePage({
 }) {
   const params = await searchParams
 
-  // If Supabase sent an auth code to the root (e.g. Site URL is localhost),
-  // forward it to the real callback handler so the tenant can set their password.
+  // If Supabase sent an auth code to the root (e.g. Site URL is not set correctly),
+  // forward it to the resident callback so the tenant can set their password.
   if (params.code) {
-    const next = params.next ?? '/auth/set-password'
-    redirect(`/auth/callback?code=${params.code}&next=${encodeURIComponent(next)}`)
+    redirect(`/auth/resident-callback?code=${params.code}`)
   }
 
   const supabase = await createClient()
